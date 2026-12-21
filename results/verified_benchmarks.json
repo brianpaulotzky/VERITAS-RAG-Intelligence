@@ -1,0 +1,195 @@
+{
+  "retrieval": {
+    "dataset": "SQuAD 1.1 dev",
+    "sha256": "95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9",
+    "documents": 2067,
+    "queries": 500,
+    "seed": 42,
+    "models": {
+      "TF-IDF": {
+        "recall@1": 0.742,
+        "recall@5": 0.898,
+        "recall@10": 0.932,
+        "mrr@10": 0.8105738095238096,
+        "ndcg@10": 0.8402465642971048,
+        "batch_query_ms_per_question": 0.16884616800000174
+      },
+      "BM25": {
+        "recall@1": 0.74,
+        "recall@5": 0.91,
+        "recall@10": 0.928,
+        "mrr@10": 0.8134690476190476,
+        "ndcg@10": 0.841909771341128,
+        "batch_query_ms_per_question": 3.135519746
+      },
+      "MiniLM": {
+        "recall@1": 0.644,
+        "recall@5": 0.862,
+        "recall@10": 0.918,
+        "mrr@10": 0.7374920634920635,
+        "ndcg@10": 0.7813670483886987,
+        "batch_query_ms_per_question": 2.5532069120000074
+      },
+      "Hybrid RRF": {
+        "recall@1": 0.722,
+        "recall@5": 0.938,
+        "recall@10": 0.968,
+        "mrr@10": 0.8146984126984127,
+        "ndcg@10": 0.8525796650878397,
+        "batch_query_ms_per_question": 5.961942086000022
+      }
+    }
+  },
+  "answers": {
+    "Closed book": {
+      "exact": 0,
+      "f1": 0.03393045843045843,
+      "abstain": 0.01,
+      "generation_batch_ms": 71.5879565100002,
+      "lexical_support": null,
+      "support_denominator": 0,
+      "source_recall@1": null
+    },
+    "BM25": {
+      "exact": 0.53,
+      "f1": 0.5959155844155843,
+      "abstain": 0,
+      "generation_batch_ms": 167.29644894999984,
+      "lexical_support": 0.95,
+      "support_denominator": 100,
+      "source_recall@1": 0.75
+    },
+    "MiniLM": {
+      "exact": 0.36,
+      "f1": 0.42376262626262623,
+      "abstain": 0,
+      "generation_batch_ms": 188.76570630000003,
+      "lexical_support": 0.96,
+      "support_denominator": 100,
+      "source_recall@1": 0.57
+    },
+    "Hybrid RRF": {
+      "exact": 0.47,
+      "f1": 0.5385555175818334,
+      "abstain": 0,
+      "generation_batch_ms": 177.55249543000048,
+      "lexical_support": 0.98,
+      "support_denominator": 100,
+      "source_recall@1": 0.72
+    },
+    "Oracle": {
+      "exact": 0.68,
+      "f1": 0.7492489177489178,
+      "abstain": 0,
+      "generation_batch_ms": 177.4364313299998,
+      "lexical_support": 1,
+      "support_denominator": 100,
+      "source_recall@1": 1
+    }
+  },
+  "topk": {
+    "BM25": {
+      "1": {
+        "exact": 0.52,
+        "f1": 0.5831883116883116,
+        "abstain": 0,
+        "source_recalled": 0.75,
+        "generation_ms": 138.06120887000074,
+        "visible_lexical_support": 0.95,
+        "support_n": 100
+      },
+      "3": {
+        "exact": 0.48,
+        "f1": 0.5638983957219251,
+        "abstain": 0,
+        "source_recalled": 0.85,
+        "generation_ms": 253.67723403999946,
+        "visible_lexical_support": 1,
+        "support_n": 100
+      },
+      "5": {
+        "exact": 0.38,
+        "f1": 0.4654886128364389,
+        "abstain": 0,
+        "source_recalled": 0.87,
+        "generation_ms": 257.5701381899998,
+        "visible_lexical_support": 0.96,
+        "support_n": 100
+      },
+      "10": {
+        "exact": 0.25,
+        "f1": 0.3217431457431457,
+        "abstain": 0,
+        "source_recalled": 0.93,
+        "generation_ms": 261.5350167599994,
+        "visible_lexical_support": 0.96,
+        "support_n": 100
+      }
+    },
+    "Hybrid RRF": {
+      "1": {
+        "exact": 0.46,
+        "f1": 0.5258282448545606,
+        "abstain": 0,
+        "source_recalled": 0.72,
+        "generation_ms": 149.93889808999967,
+        "visible_lexical_support": 0.98,
+        "support_n": 100
+      },
+      "3": {
+        "exact": 0.49,
+        "f1": 0.5658534973798132,
+        "abstain": 0,
+        "source_recalled": 0.85,
+        "generation_ms": 266.59393567999984,
+        "visible_lexical_support": 0.98,
+        "support_n": 100
+      },
+      "5": {
+        "exact": 0.36,
+        "f1": 0.4839166666666666,
+        "abstain": 0,
+        "source_recalled": 0.89,
+        "generation_ms": 254.73071595000198,
+        "visible_lexical_support": 0.96,
+        "support_n": 100
+      },
+      "10": {
+        "exact": 0.24,
+        "f1": 0.3210868934986582,
+        "abstain": 0,
+        "source_recalled": 0.94,
+        "generation_ms": 255.6284312200001,
+        "visible_lexical_support": 0.93,
+        "support_n": 100
+      }
+    }
+  },
+  "scifact": {
+    "dataset": "BEIR SciFact test",
+    "queries": 300,
+    "documents": 5183,
+    "models": {
+      "BM25": {
+        "recall@10": 0.7739999999999999,
+        "ndcg@10": 0.6518925893260473,
+        "mrr@10": 0.6186150793650794
+      },
+      "MiniLM": {
+        "recall@10": 0.7833333333333333,
+        "ndcg@10": 0.6450816521455774,
+        "mrr@10": 0.6047248677248678
+      },
+      "Hybrid RRF": {
+        "recall@10": 0.8158888888888889,
+        "ndcg@10": 0.6833471683844736,
+        "mrr@10": 0.6460992063492064
+      }
+    }
+  },
+  "source_runs": {
+    "retrieval": 50893235457,
+    "answers": 50894700662,
+    "advanced": 50895843237
+  }
+}
