@@ -2,10 +2,9 @@ name: Deploy VERITAS
 on:
   workflow_dispatch:
   push:
-    paths: ['site/**','.github/workflows/pages.yml']
+    paths: ['site/**','results/verified_benchmarks.json','.github/workflows/pages.yml']
 permissions:
   contents: read
-  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -19,31 +18,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: retrieval-metrics
-          run-id: 50893235457
-          github-token: ${{ github.token }}
-          path: benchmark
-      - uses: actions/download-artifact@v4
-        with:
-          name: answer-evaluation
-          run-id: 50894700662
-          github-token: ${{ github.token }}
-          path: answers
       - run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          d=json.loads(Path('benchmark/metrics.json').read_text())
+          b=json.loads(Path('results/verified_benchmarks.json').read_text())
+          d,a,t,s=(b[k] for k in ('retrieval','answers','topk','scifact'))
           assert d['queries']==500 and d['documents']==2067
-          assert len(d['models'])==4
-          assert d['models']['Hybrid RRF']['recall@10']==.968
-          Path('site/metrics.json').write_text(json.dumps(d))
-          a=json.loads(Path('answers/answer_metrics.json').read_text())
+          assert len(d['models'])==4 and d['models']['Hybrid RRF']['recall@10']==.968
           assert len(a)==5 and a['BM25']['exact']==.53
           assert a['Hybrid RRF']['lexical_support']==.98
-          Path('site/answer_metrics.json').write_text(json.dumps(a))
+          assert len(t)==2 and all(set(k)=={'1','3','5','10'} for k in t.values())
+          assert t['BM25']['1']['exact']==.52 and t['BM25']['10']['exact']==.25
+          assert s['queries']==300 and s['documents']==5183
+          assert abs(s['models']['Hybrid RRF']['recall@10']-.8158888888888889)<1e-12
+          for name,data in [('metrics',d),('answer_metrics',a),('topk',t),('scifact',s)]:
+              Path('site/'+name+'.json').write_text(json.dumps(data))
           PY
       - run: |
           pip install playwright
@@ -67,6 +57,16 @@ jobs:
                   assert '0.5300' in page.locator('#answer-chart').inner_text()
                   page.select_option('#answer-metric','lexical_support')
                   assert '0.9800' in page.locator('#answer-chart').inner_text()
+                  page.wait_for_selector('#topk-chart .item')
+                  assert page.locator('#topk-chart .item').count()==8
+                  assert '0.5200' in page.locator('#topk-chart').inner_text()
+                  page.select_option('#topk-metric','source_recalled')
+                  assert '0.9400' in page.locator('#topk-chart').inner_text()
+                  page.wait_for_selector('#scifact-chart .item')
+                  assert page.locator('#scifact-chart .item').count()==3
+                  assert '0.8159' in page.locator('#scifact-chart').inner_text()
+                  page.select_option('#scifact-metric','ndcg@10')
+                  assert '0.6833' in page.locator('#scifact-chart').inner_text()
                   page.close()
               b.close()
           PY
