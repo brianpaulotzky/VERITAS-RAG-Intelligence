@@ -14,3 +14,8 @@ Run `pip install -r requirements.txt && python benchmark.py`. Results verified i
 | Hybrid RRF | .722 | .938 | .968 | .8147 | .8526 | 5.962 |
 
 2067 unique paragraphs; 500 questions. Hybrid improves Recall@10 by 5 percentage points over MiniLM but TF-IDF leads Recall@1 and latency. Timings exclude index construction/model loading and are batch averages, not online latency. No significance test yet. Retrieval success does not establish answer accuracy.
+
+
+## Phase 2 — Answer generation
+
+[Evaluation run](https://github.com/brianpaulotzky/VERITAS-RAG-Intelligence/actions/runs/50894700662). FLAN-T5-small, deterministic greedy decoding, 100 SQuAD validation questions (seed 43), five conditions: closed book, BM25 top-1, MiniLM top-1, hybrid RRF top-1, oracle paragraph. Report exact match and token F1 against all references, abstention, lexical support among non-abstaining context-conditioned answers, source recall and generation-only batch latency. Lexical support is not entailment or a hallucination rate. Context may be truncated at 512 tokens; support currently checks the full source paragraph. The sample may overlap the retrieval benchmark; no independent external validation yet. Results pending.
