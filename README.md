@@ -4,4 +4,13 @@ Compare TF-IDF, BM25, MiniLM and hybrid reciprocal rank fusion on 500 determinis
 
 Source: https://rajpurkar.github.io/SQuAD-explorer/ (CC BY-SA 4.0).
 
-Run `pip install -r requirements.txt && python benchmark.py`. Results pending CI.
+Run `pip install -r requirements.txt && python benchmark.py`. Results verified in [run 50893235457](https://github.com/brianpaulotzky/VERITAS-RAG-Intelligence/actions/runs/50893235457).
+
+| Model | Recall@1 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Batch ms/query |
+|---|---:|---:|---:|---:|---:|---:|
+| TF-IDF | .742 | .898 | .932 | .8106 | .8402 | .169 |
+| BM25 | .740 | .910 | .928 | .8135 | .8419 | 3.136 |
+| MiniLM | .644 | .862 | .918 | .7375 | .7814 | 2.553 |
+| Hybrid RRF | .722 | .938 | .968 | .8147 | .8526 | 5.962 |
+
+2067 unique paragraphs; 500 questions. Hybrid improves Recall@10 by 5 percentage points over MiniLM but TF-IDF leads Recall@1 and latency. Timings exclude index construction/model loading and are batch averages, not online latency. No significance test yet. Retrieval success does not establish answer accuracy.
