@@ -1,0 +1,24 @@
+name: Answer evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths: ['evaluate_answers.py','.github/workflows/answers.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt sentencepiece
+      - run: python evaluate_answers.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer-evaluation
+          path: artifacts/answer_*.json
+          if-no-files-found: error
