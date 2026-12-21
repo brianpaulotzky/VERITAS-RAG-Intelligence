@@ -25,6 +25,12 @@ jobs:
           run-id: 50893235457
           github-token: ${{ github.token }}
           path: benchmark
+      - uses: actions/download-artifact@v4
+        with:
+          name: answer-evaluation
+          run-id: 50894700662
+          github-token: ${{ github.token }}
+          path: answers
       - run: |
           python - <<'PY'
           import json
@@ -34,6 +40,10 @@ jobs:
           assert len(d['models'])==4
           assert d['models']['Hybrid RRF']['recall@10']==.968
           Path('site/metrics.json').write_text(json.dumps(d))
+          a=json.loads(Path('answers/answer_metrics.json').read_text())
+          assert len(a)==5 and a['BM25']['exact']==.53
+          assert a['Hybrid RRF']['lexical_support']==.98
+          Path('site/answer_metrics.json').write_text(json.dumps(a))
           PY
       - run: |
           pip install playwright
@@ -52,6 +62,11 @@ jobs:
                   assert page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(11, 18, 32)'
                   page.select_option('#metric','recall@1')
                   assert '0.7420' in page.locator('#chart').inner_text()
+                  page.wait_for_selector('#answer-chart .item')
+                  assert page.locator('#answer-chart .item').count()==5
+                  assert '0.5300' in page.locator('#answer-chart').inner_text()
+                  page.select_option('#answer-metric','lexical_support')
+                  assert '0.9800' in page.locator('#answer-chart').inner_text()
                   page.close()
               b.close()
           PY
