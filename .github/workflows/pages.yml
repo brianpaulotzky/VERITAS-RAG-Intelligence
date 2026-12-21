@@ -1,0 +1,64 @@
+name: Deploy VERITAS
+on:
+  workflow_dispatch:
+  push:
+    paths: ['site/**','.github/workflows/pages.yml']
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: retrieval-metrics
+          run-id: 50893235457
+          github-token: ${{ github.token }}
+          path: benchmark
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('benchmark/metrics.json').read_text())
+          assert d['queries']==500 and d['documents']==2067
+          assert len(d['models'])==4
+          assert d['models']['Hybrid RRF']['recall@10']==.968
+          Path('site/metrics.json').write_text(json.dumps(d))
+          PY
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --directory site &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for scheme in ['light','dark']:
+                  page=b.new_page(color_scheme=scheme,viewport={'width':390,'height':844})
+                  page.goto('http://localhost:8765')
+                  page.wait_for_selector('#chart .item')
+                  assert page.locator('#chart .item').count()==4
+                  assert '0.9680' in page.locator('#chart').inner_text()
+                  assert page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(11, 18, 32)'
+                  page.select_option('#metric','recall@1')
+                  assert '0.7420' in page.locator('#chart').inner_text()
+                  page.close()
+              b.close()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - run: sleep 20
+      - uses: actions/deploy-pages@v4
+        id: deployment
