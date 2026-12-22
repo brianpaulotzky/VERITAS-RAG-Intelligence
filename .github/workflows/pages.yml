@@ -52,7 +52,7 @@ jobs:
                   assert page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(16, 20, 19)'
                   assert page.locator('h1').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=48
                   assert page.locator('header').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(183, 245, 66)'
-                  assert page.locator('#chart .fill').evaluate_all('(es)=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size')==1
+                  assert page.locator('#chart .fill').evaluate_all('(es)=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size')==4
                   page.select_option('#metric','recall@1')
                   assert '0.7420' in page.locator('#chart').inner_text()
                   page.wait_for_selector('#answer-chart .item')
