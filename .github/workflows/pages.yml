@@ -18,6 +18,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Generate observation sample
+        run: |
+          python - <<'PY'
+          import urllib.request,json,random,hashlib,re
+          raw=urllib.request.urlopen('https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json',timeout=90).read()
+          d=json.load(open('results/verified_benchmarks.json'))['retrieval']
+          assert hashlib.sha256(raw).hexdigest()==d['sha256']
+          rows=[(q['question'],p['context']) for a in json.loads(raw)['data'] for p in a['paragraphs'] for q in p['qas']]
+          sample=random.Random(42).sample(rows,500)
+          def words(s):return set(re.findall(r'\w+',s.lower()))
+          json.dump([[len(q.split()),len(words(q)&words(c))/max(1,len(words(q))), 'Query '+str(i)] for i,(q,c) in enumerate(sample)],open('site/portfolio-sample.json','w'))
+          PY
       - run: |
           python - <<'PY'
           import json
@@ -46,6 +58,7 @@ jobs:
               for scheme in ['light','dark']:
                   page=b.new_page(color_scheme=scheme,viewport={'width':390,'height':844})
                   page.goto('http://localhost:8765')
+                  page.wait_for_selector('#portfolio-points circle', timeout=60000)
                   page.wait_for_selector('#chart .item')
                   assert page.locator('#chart .item').count()==4
                   assert '0.9680' in page.locator('#chart').inner_text()
